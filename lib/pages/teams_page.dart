@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/database_service.dart';
+
 class TeamsPage extends StatefulWidget {
   const TeamsPage({super.key});
 
@@ -8,23 +10,55 @@ class TeamsPage extends StatefulWidget {
 }
 
 class _TeamsPageState extends State<TeamsPage> {
-  final List<String> teams = [];
+  List<Map<String, dynamic>> teams = [];
+
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadTeams();
+  }
+
+  Future<void> loadTeams() async {
+    try {
+      final result = await DatabaseService.instance.getTeams();
+
+      if (!mounted) return;
+
+      setState(() {
+        teams = result;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Errore database: $error')));
+    }
+  }
 
   Future<void> createTeam() async {
-    final controller = TextEditingController();
+    String teamName = '';
 
-    final teamName = await showDialog<String>(
+    final result = await showDialog<String>(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Nuova squadra'),
           content: TextField(
-            controller: controller,
             autofocus: true,
             decoration: const InputDecoration(
               labelText: 'Nome della squadra',
               hintText: 'Es. Team competitivo',
             ),
+            onChanged: (value) {
+              teamName = value.trim();
+            },
             onSubmitted: (value) {
               Navigator.pop(context, value.trim());
             },
@@ -36,7 +70,7 @@ class _TeamsPageState extends State<TeamsPage> {
             ),
             FilledButton(
               onPressed: () {
-                Navigator.pop(context, controller.text.trim());
+                Navigator.pop(context, teamName);
               },
               child: const Text('Crea'),
             ),
@@ -45,19 +79,33 @@ class _TeamsPageState extends State<TeamsPage> {
       },
     );
 
-    controller.dispose();
+    if (result == null || result.isEmpty || !mounted) {
+      return;
+    }
 
-    if (teamName != null && teamName.isNotEmpty && mounted) {
-      setState(() {
-        teams.add(teamName);
-      });
+    try {
+      await DatabaseService.instance.createTeam(result);
+      await loadTeams();
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossibile creare la squadra: $error')),
+      );
     }
   }
 
-  void deleteTeam(int index) {
-    setState(() {
-      teams.removeAt(index);
-    });
+  Future<void> deleteTeam(int id) async {
+    try {
+      await DatabaseService.instance.deleteTeam(id);
+      await loadTeams();
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossibile eliminare la squadra: $error')),
+      );
+    }
   }
 
   @override
@@ -69,7 +117,9 @@ class _TeamsPageState extends State<TeamsPage> {
         icon: const Icon(Icons.add),
         label: const Text('Nuova squadra'),
       ),
-      body: teams.isEmpty
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : teams.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -103,16 +153,18 @@ class _TeamsPageState extends State<TeamsPage> {
               padding: const EdgeInsets.all(20),
               itemCount: teams.length,
               itemBuilder: (context, index) {
+                final team = teams[index];
+
                 return Card(
                   color: const Color(0xFF1C2531),
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     leading: const Icon(Icons.groups, color: Color(0xFF26C6DA)),
-                    title: Text(teams[index]),
+                    title: Text(team['name']),
                     subtitle: const Text('0 Pokémon'),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline),
-                      onPressed: () => deleteTeam(index),
+                      onPressed: () => deleteTeam(team['id'] as int),
                     ),
                   ),
                 );
