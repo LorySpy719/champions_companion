@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'teams_page.dart';
 import 'pokemon_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -70,6 +71,20 @@ class _HomePageState extends State<HomePage> {
                             ),
                           ],
                         ),
+                      ),
+                      IconButton(
+                        tooltip: 'Le mie squadre',
+                        icon: const Icon(
+                          Icons.groups_outlined,
+                          color: Color(0xFF26C6DA),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const TeamsPage(),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
