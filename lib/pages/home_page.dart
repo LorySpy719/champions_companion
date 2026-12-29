@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pokemon_page.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -17,6 +19,17 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     searchController.dispose();
     super.dispose();
+  }
+
+  void openPokemonPage() {
+    if (pokemonName.isEmpty) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) =>
+            PokemonPage(pokemonName: pokemonName, battleFormat: battleFormat),
+      ),
+    );
   }
 
   @override
@@ -137,10 +150,16 @@ class _HomePageState extends State<HomePage> {
 
                   const SizedBox(height: 32),
 
-                  if (pokemonName.isEmpty)
-                    _buildWelcome()
-                  else
-                    _buildPokemonCard(),
+                  _buildWelcome(),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: openPokemonPage,
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Apri scheda Pokémon'),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -172,111 +191,6 @@ class _HomePageState extends State<HomePage> {
             'Cerca un Pokémon per consultare i suoi dati competitivi.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.white60),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPokemonCard() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1C2531),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white10),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                pokemonName.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Formato: $battleFormat',
-                style: const TextStyle(color: Color(0xFF26C6DA)),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'La scheda verrà popolata collegando i dati competitivi.',
-                style: TextStyle(color: Colors.white60),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        _buildDataSection(
-          'Top 3 SP Spreads',
-          'Le tre distribuzioni di punti statistica più utilizzate.',
-          Icons.bar_chart,
-        ),
-
-        _buildDataSection(
-          'Top 5 Mosse',
-          'Le mosse più utilizzate e le relative percentuali.',
-          Icons.flash_on,
-        ),
-
-        _buildDataSection(
-          'Top 3 Strumenti',
-          'Gli strumenti tenuti più utilizzati.',
-          Icons.backpack,
-        ),
-
-        const SizedBox(height: 12),
-
-        const Text(
-          'I dati statistici non sono ancora collegati.',
-          style: TextStyle(color: Colors.white38, fontSize: 12),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDataSection(String title, String description, IconData icon) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1C2531),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: const Color(0xFF26C6DA), size: 28),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  description,
-                  style: const TextStyle(color: Colors.white54, fontSize: 13),
-                ),
-              ],
-            ),
           ),
         ],
       ),
